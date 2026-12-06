@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+::selection{
+    background-color: #FF685B;
+    color: black;
+}
+
+/* Radix accordion height animation */
+.faq-content[data-state="open"] { animation: faqOpen .25s ease-out; }
+.faq-content[data-state="closed"] { animation: faqClose .2s ease-in; }
+@keyframes faqOpen { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@keyframes faqClose { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+@media (prefers-reduced-motion: reduce) { .faq-content { animation: none !important; } }
+
+.marquee { animation: marquee 40s linear infinite; }
+@keyframes marquee { to { transform: translateX(-25%); } }
+@media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+
+/* ---- App theme: ink / cream / saffron ---- */
+@layer base {
+  body { font-family: 'Public Sans', system-ui, sans-serif; background: #EFE6D2; color: #1A1612; }
+  h1, h2, h3 { font-family: 'Fraunces', serif; letter-spacing: -0.02em; }
+}
+@layer components {
+  .t-label { @apply block text-xs font-semibold uppercase tracking-[0.14em] text-[#1A1612]/60 mb-2; }
+  .t-input {
+    @apply w-full bg-[#F7F1E3] border border-[#1A1612]/35 px-4 py-3 text-[15px] text-[#1A1612]
+           placeholder:text-[#1A1612]/40 outline-none transition-colors
+           focus:border-[#1A1612] focus:ring-2 focus:ring-[#F0A12B];
+  }
+  .t-btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-[15px] font-semibold
+           bg-[#F0A12B] text-[#12100E] border border-[#12100E] transition-colors
+           hover:bg-[#12100E] hover:text-[#EFE6D2] disabled:opacity-50 disabled:pointer-events-none
+           focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12100E];
+  }
+  .t-btn-ghost { @apply t-btn bg-transparent hover:bg-[#12100E] hover:text-[#EFE6D2]; }
+  .t-btn-dark { @apply t-btn bg-[#12100E] text-[#EFE6D2] hover:bg-[#F0A12B] hover:text-[#12100E]; }
+  .t-card { @apply bg-[#F7F1E3] border border-[#1A1612]/25; }
+  .t-chip { @apply inline-block px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border border-[#1A1612]/60; }
+}
+.Toastify__toast { border-radius: 0 !important; font-family: 'Public Sans', sans-serif; }

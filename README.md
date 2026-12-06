@@ -30,3 +30,32 @@ This project aims to digitize the clinical services for speech language therapy 
 - **Accuracy**: Minimizes errors in documentation and reporting.
 - **Accessibility**: Provides easy access to patient records and therapy plans.
 - **Feedback Loop**: Enhances communication between therapists and supervisors.
+
+## Project structure
+
+```
+client/   React + Vite + Tailwind front end
+  src/landing/      Landing page and WebGL shader background
+  src/pages/        Route-level pages (lazy loaded)
+  src/components/   Shared UI
+  src/firebase/     Firebase auth + axios token interceptor
+server/   Express + MongoDB API
+  src/config|middleware|models|routes
+```
+
+## Setup
+
+```bash
+cp server/.env.example server/.env   # set MONGO_URI, FIREBASE_PROJECT_ID, ALLOWED_ORIGINS
+cp client/.env.example client/.env   # Firebase web config + VITE_API_URL
+(cd server && npm i && npm run dev)
+(cd client && npm i && npm run dev)
+```
+
+## Security notes
+
+- Every API route requires a Firebase ID token (`Authorization: Bearer`), verified server-side.
+- CORS restricted to `ALLOWED_ORIGINS`; helmet headers, rate limiting, 100kb JSON limit.
+- Input allowlisting and ObjectId validation (no NoSQL operator injection / mass assignment).
+- Uploads: type allowlist (jpg/png/webp/pdf), 5MB cap, random filenames, served with `nosniff` + sandbox CSP.
+- Error responses no longer leak internals. `npm audit` reports 0 vulnerabilities in both packages.
