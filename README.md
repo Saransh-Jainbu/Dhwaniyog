@@ -35,27 +35,74 @@ This project aims to digitize the clinical services for speech language therapy 
 
 ```
 client/   React + Vite + Tailwind front end
-  src/landing/      Landing page and WebGL shader background
-  src/pages/        Route-level pages (lazy loaded)
-  src/components/   Shared UI
-  src/firebase/     Firebase auth + axios token interceptor
-server/   Express + MongoDB API
-  src/config|middleware|models|routes
+  src/landing/          Landing page and WebGL shader background
+  src/pages/therapist/  Therapist workspace (their own patients, plans, goals, sessions)
+  src/pages/supervisor/ Supervisor workspace (all patients, reviews, staff & categories)
+  src/components/       Shared UI, sign-in gate, role gate
+  src/auth/             Neon Auth client
+  src/lib/              API client (attaches the Neon Auth token)
+server/   Express + Postgres (Neon) API (all routes under /api)
+  src/db/schema.sql     Tables; applied automatically on server start
+  src/config|middleware|routes
+  test/                 End-to-end API test
 ```
 
 ## Setup
 
+1. Create a [Neon](https://neon.tech) project (AWS region). It provides both the database and sign-in.
+   In the Neon Console open **Auth** and click **Enable Auth**, then under its settings:
+   - keep **Sign-up and Sign-in with Email** on,
+   - turn on **Verify at sign-up** and choose **Verification code**,
+   - copy the **Base URL** from **Project Info**.
+
+   `localhost` is allowed by default; add your production origin under **Domains** before deploying.
+   For production also set up custom SMTP (see Neon's Auth production checklist).
+2. Configure and start the server:
+   ```bash
+   cp server/.env.example server/.env
+   # set DATABASE_URL (Neon pooled connection string), NEON_AUTH_URL (the Base URL), ALLOWED_ORIGINS
+   # and BOOTSTRAP_SUPERVISOR_EMAILS (your email). Tables are created on first start.
+   (cd server && npm i && npm run dev)
+   ```
+3. Configure and start the client:
+   ```bash
+   cp client/.env.example client/.env   # VITE_NEON_AUTH_URL (the Base URL) + VITE_API_URL
+   (cd client && npm i && npm run dev)
+   ```
+4. Open the app, **Create account** with the email you put in `BOOTSTRAP_SUPERVISOR_EMAILS`, and enter
+   the code emailed to you.
+   You'll sign in as a supervisor. Under **Staff & categories**, add therapists (and other supervisors)
+   by email, plus the patient categories your clinic uses. Each person then creates an account with
+   that email.
+
+There is no fixed data in the code: staff, categories and patients all live in Postgres.
+
+## How roles work
+
+Everyone signs in on the same page (Neon Auth). The server verifies the Neon Auth JWT against the
+auth URL's public keys (JWKS), requires a verified
+email, and looks the email up in the staff list to get the role:
+
+- **Supervisor**: sees all patients, adds patients and assigns them to therapists, reviews activity
+  plans and goals (remarks, feedback, 1–10 rating), reassigns or closes cases, manages staff and categories.
+- **Therapist**: sees only patients assigned to them, logs sessions, submits activity plans
+  (with attachments) and goals, and reads the supervisor's feedback.
+
+## Tests
+
 ```bash
-cp server/.env.example server/.env   # set MONGO_URI, FIREBASE_PROJECT_ID, ALLOWED_ORIGINS
-cp client/.env.example client/.env   # Firebase web config + VITE_API_URL
-(cd server && npm i && npm run dev)
-(cd client && npm i && npm run dev)
+cd server
+TEST_DATABASE_URL='postgresql://…' npm test   # drops and recreates the app's tables there
 ```
+
+The test drives the whole workflow through the API with a local stand-in for Neon Auth that signs
+real Ed25519 tokens, so it needs no auth setup, only a throwaway Postgres database. On Neon, create a `test` branch
+(Branches > New branch) and use its connection string, so tests never touch your real data.
 
 ## Security notes
 
-- Every API route requires a Firebase ID token (`Authorization: Bearer`), verified server-side.
+- Every API route requires a Neon Auth JWT (`Authorization: Bearer`, EdDSA, checked against the JWKS) with a verified email that is on the staff list; roles are checked per route.
 - CORS restricted to `ALLOWED_ORIGINS`; helmet headers, rate limiting, 100kb JSON limit.
-- Input allowlisting and ObjectId validation (no NoSQL operator injection / mass assignment).
+- Parameterised SQL only, input allowlisting and UUID validation (no SQL injection / mass assignment).
 - Uploads: type allowlist (jpg/png/webp/pdf), 5MB cap, random filenames, served with `nosniff` + sandbox CSP.
 - Error responses no longer leak internals. `npm audit` reports 0 vulnerabilities in both packages.

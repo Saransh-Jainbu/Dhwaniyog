@@ -1,19 +1,13 @@
-import { NavLink, Link, useNavigate } from "react-router-dom";
-import { LayoutGrid, UserPlus, ClipboardList, Target, Eye, LogOut } from "lucide-react";
+import { useEffect } from "react";
+import { NavLink, Link, useNavigate, useOutletContext } from "react-router-dom";
+import { LayoutGrid, UserPlus, Settings, LogOut } from "lucide-react";
 
 const NAVS = {
-  // "therapist" signs in via /studentlogin, "supervisor" via /therapistlogin
-  therapist: [
-    ["/studentdashboard", "Patients", LayoutGrid],
-    ["/viewpatient", "Patient info", Eye],
-    ["/studentactivityplans", "Activity plans", ClipboardList],
-    ["/studentgoals", "Goals", Target],
-  ],
+  therapist: [["/therapist", "My patients", LayoutGrid]],
   supervisor: [
-    ["/therapistdashboard", "Patients", LayoutGrid],
-    ["/addpatient", "Add patient", UserPlus],
-    ["/activityplans", "Activity plans", ClipboardList],
-    ["/goals", "Goals", Target],
+    ["/supervisor", "Patients", LayoutGrid],
+    ["/supervisor/patients/new", "Add patient", UserPlus],
+    ["/supervisor/settings", "Staff & categories", Settings],
   ],
 };
 
@@ -22,16 +16,12 @@ const item = ({ isActive }) =>
     isActive ? "bg-[#F0A12B] text-[#12100E] font-semibold" : "text-[#EFE6D2]/75 hover:bg-[#EFE6D2]/10 hover:text-[#EFE6D2]"
   }`;
 
-export default function AppShell({ role = "therapist", title, kicker, actions, children }) {
+export default function AppShell({ title, kicker, actions, children }) {
   const navigate = useNavigate();
-  const items = NAVS[role].map(([to, label, Icon]) => {
-    // "Patient info" needs the selected id
-    if (to === "/viewpatient") {
-      const id = sessionStorage.getItem("currentStudentId");
-      return [id ? `/viewpatient/${id}` : "/studentdashboard", label, Icon];
-    }
-    return [to, label, Icon];
-  });
+  const staff = useOutletContext();
+  const role = staff.role;
+  const items = NAVS[role];
+  useEffect(() => { document.title = title ? `${title} · Dhwaniyog` : "Dhwaniyog"; }, [title]);
 
   return (
     <div className="min-h-screen bg-[#EFE6D2] lg:grid lg:grid-cols-[16rem_1fr]">
@@ -41,7 +31,7 @@ export default function AppShell({ role = "therapist", title, kicker, actions, c
             Dhwani<span className="font-['Noto_Serif_Devanagari',serif] text-[#F0A12B]">योग</span>
           </Link>
           <p className="hidden lg:block text-[11px] uppercase tracking-[0.2em] text-[#EFE6D2]/50 -mb-5">
-            {role === "supervisor" ? "Supervisor" : "Therapist"}
+            {role === "supervisor" ? "Supervisor" : "Therapist"} · {staff.name}
           </p>
           <nav className="flex lg:flex-col gap-1">
             {items.map(([to, label, Icon]) => (

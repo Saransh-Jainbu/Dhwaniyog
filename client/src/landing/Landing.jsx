@@ -20,7 +20,7 @@ const STEPS = [
 
 const FAQ = [
   ["Who can open patient records?", "Only people who have signed in. Every request to the server is checked against the sign-in, and uploads are limited to images and PDFs."],
-  ["Do therapists and supervisors see the same things?", "They sign in through separate pages. Therapists work on their patients, plans and goals; supervisors review and rate."],
+  ["Do therapists and supervisors see the same things?", "Everyone uses the same sign-in, and the server decides what you can open. Therapists only see the patients assigned to them and write plans and goals; supervisors see every case, review, rate and manage staff."],
   ["What can be attached to a therapy plan?", "Images and PDFs, up to 5 MB each. Anything else is rejected when it is uploaded."],
   ["What happens when a case ends?", "A case continues through plan, review, report and rating until it is marked resolved or discontinued."],
 ];
@@ -174,7 +174,7 @@ export default function Landing() {
           <nav className="flex items-center gap-8 text-[15px] font-medium">
             <a href="#workflow" className="hidden sm:inline hover:underline underline-offset-4">How it works</a>
             <Link to="/contact" className="hidden sm:inline hover:underline underline-offset-4">Contact</Link>
-            <Link to="/studentlogin" className="border border-[#EFE6D2] px-4 py-1.5 hover:bg-[#EFE6D2] hover:text-[#12100E] transition">Sign in</Link>
+            <Link to="/login" className="border border-[#EFE6D2] px-4 py-1.5 hover:bg-[#EFE6D2] hover:text-[#12100E] transition">Sign in</Link>
           </nav>
         </div>
       </header>
@@ -195,8 +195,8 @@ export default function Landing() {
             Dhwaniyog carries a case from first assignment to final rating in one shared record.
           </motion.p>
           <motion.div {...rise(0.4)} className="mt-10 flex flex-wrap gap-3">
-            <Button to="/studentlogin">Therapist sign in</Button>
-            <Button to="/therapistlogin" variant="ghost">Supervisor sign in</Button>
+            <Button to="/login">Sign in</Button>
+            <Button to="/signup" variant="ghost">Create account</Button>
           </motion.div>
         </div>
         <div className="absolute bottom-6 left-6 z-10 flex items-center gap-3 text-xs uppercase tracking-[0.25em] text-[#EFE6D2]/60">
@@ -238,8 +238,8 @@ export default function Landing() {
         <h2 className={`${serif} text-5xl md:text-7xl font-medium leading-[0.98] tracking-[-0.03em] max-w-3xl`}>Pick your side of the desk.</h2>
         <div className="mt-14 grid md:grid-cols-2 gap-px bg-[#EFE6D2]/25 border border-[#EFE6D2]/25">
           {[
-            ["Therapist", "/studentlogin", "Open your patients, write plans with goals and activities, attach files, and read what your supervisor said."],
-            ["Supervisor", "/therapistlogin", "Review plans and reports as they arrive, give feedback, and keep ratings next to the case they belong to."],
+            ["Therapist", "/login", "Open your patients, write plans with goals and activities, attach files, and read what your supervisor said."],
+            ["Supervisor", "/login", "Review plans and reports as they arrive, give feedback, and keep ratings next to the case they belong to."],
           ].map(([h, to, t]) => (
             <Link key={h} to={to} className="group bg-[#12100E] p-10 md:p-14 min-h-[22rem] flex flex-col justify-between hover:bg-[#F0A12B] hover:text-[#12100E] transition-colors duration-300">
               <div>
@@ -279,8 +279,8 @@ export default function Landing() {
         <div className="mx-auto max-w-7xl flex flex-wrap justify-between gap-6 text-sm text-[#EFE6D2]/65">
           <span>Clinical services for speech-language therapy.</span>
           <span className="flex gap-6">
-            <Link to="/studentlogin" className="hover:text-[#F0A12B]">Therapist sign in</Link>
-            <Link to="/therapistlogin" className="hover:text-[#F0A12B]">Supervisor sign in</Link>
+            <Link to="/login" className="hover:text-[#F0A12B]">Sign in</Link>
+            <Link to="/signup" className="hover:text-[#F0A12B]">Create account</Link>
             <Link to="/contact" className="hover:text-[#F0A12B]">Contact</Link>
           </span>
         </div>

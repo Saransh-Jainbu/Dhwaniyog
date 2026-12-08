@@ -27,4 +27,4 @@ const make = (subdir) => {
   });
 };
 
-module.exports = { patientUpload: make(''), activityUpload: make('activities') };
+module.exports = { patientUpload: make('patients'), activityUpload: make('activities') };
