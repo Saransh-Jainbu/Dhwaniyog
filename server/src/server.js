@@ -1,11 +1,10 @@
-const mongoose = require('mongoose');
-const { port, mongoUri } = require('./config/env');
+const { port } = require('./config/env');
+const { migrate } = require('./db');
 const app = require('./app');
 
-mongoose.set('sanitizeFilter', true);
-mongoose.connect(mongoUri)
+migrate()
   .then(() => {
-    console.log('Connected to MongoDB');
+    console.log('Database ready');
     app.listen(port, () => console.log(`Server running on port ${port}`));
   })
-  .catch((err) => { console.error('MongoDB connection failed:', err.message); process.exit(1); });
+  .catch((err) => { console.error('Database connection failed:', err.message); process.exit(1); });

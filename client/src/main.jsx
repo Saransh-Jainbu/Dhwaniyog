@@ -10,6 +10,3 @@ createRoot(document.getElementById('root')).render(
     <ToastContainer position="bottom-right" theme="dark" hideProgressBar />
   </StrictMode>,
 );
-
-// Loaded lazily so the public landing page works even before Firebase is configured.
-import('./firebase/apiClient.js').catch((e) => console.warn('Auth client unavailable:', e.message));
